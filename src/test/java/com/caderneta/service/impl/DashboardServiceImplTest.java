@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static com.caderneta.util.Utils.MSG_INICIO_VIDA_FINANCEIRA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -112,7 +113,7 @@ class DashboardServiceImplTest {
 
         assertNotNull(response);
         assertFalse(response.hasData());
-        assertEquals("Comece agora a sua organizar sua vida financeira", response.messageNotData());
+        assertEquals(MSG_INICIO_VIDA_FINANCEIRA, response.messageNotData());
         assertTrue(response.faturasMes().isEmpty());
     }
 }
