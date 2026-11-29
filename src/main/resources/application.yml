@@ -60,9 +60,6 @@ cache:
       port: ${REDIS_PORT:6379}
       database: ${REDIS_DATABASE:0}
       password: ${REDIS_PASSWORD:}
-    caches:
-      - cacheName: ssm_parameter_by_name
-        expiration: ${CACHE_DURATION_SSM:PT24H}
 
 springdoc:
   api-docs:

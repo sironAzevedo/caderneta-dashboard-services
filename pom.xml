@@ -74,13 +74,6 @@
 		</dependency>
 
 		<dependency>
-			<groupId>com.br.azevedo</groupId>
-			<artifactId>commons-utils</artifactId>
-			<version>1.0.26112026171227</version>
-			<!--			<version>1.0-SNAPSHOT</version>-->
-		</dependency>
-
-		<dependency>
 			<groupId>net.logstash.logback</groupId>
 			<artifactId>logstash-logback-encoder</artifactId>
 			<version>7.4</version>
@@ -88,8 +81,15 @@
 
 		<dependency>
 			<groupId>com.br.azevedo</groupId>
+			<artifactId>commons-utils</artifactId>
+			<version>1.0.28112026001052</version>
+<!--						<version>1.0-SNAPSHOT</version>-->
+		</dependency>
+
+		<dependency>
+			<groupId>com.br.azevedo</groupId>
 			<artifactId>commons-security</artifactId>
-			<version>1.0.25102026072710</version>
+			<version>1.0.28112026144325</version>
 			<!--			<version>1.0-SNAPSHOT</version>-->
 			<exclusions>
 				<!-- commons-security usa a API parserBuilder() dos módulos JJWT 0.11.x. -->
