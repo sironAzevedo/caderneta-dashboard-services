@@ -13,6 +13,7 @@ public final class Utils {
 	}
 
 	public static final String REAL = "R$ ";
+	public static final String MSG_INICIO_VIDA_FINANCEIRA = "Comece agora a organizar sua vida financeira";
 	public static final List<String> BACKGROUND_COLOR = List.of(
 			"#4361ee", "#f72585", "#3f37c9", "#4cc9f0", "#b5179e",
 			"#4895ef", "#560bad", "#7209b7", "#b5e48c", "#fca311",

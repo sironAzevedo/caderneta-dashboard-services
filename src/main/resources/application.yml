@@ -1,5 +1,11 @@
 server:
   port: ${PORT:8003}
+  tomcat:
+    threads:
+      max: 30
+      min-spare: 5
+    max-connections: 100
+    accept-count: 50
 
 spring:
   application:
@@ -53,11 +59,11 @@ cache:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       database: ${REDIS_DATABASE:0}
-      password: ${REDIS_PASSWORD:599E72B4E2ED1023E6EE0842668117E704F5A912B09369F1AD300147E2CA895C}
-    caches:
-      - cacheName: ssm_parameter_by_name
-        expiration: ${CACHE_DURATION_SSM:PT24H}
+      password: ${REDIS_PASSWORD:}
 
 springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
   swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
     path: /swagger-ui.html

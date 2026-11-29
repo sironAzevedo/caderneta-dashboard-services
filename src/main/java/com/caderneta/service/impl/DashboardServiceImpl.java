@@ -25,11 +25,13 @@ import org.springframework.util.CollectionUtils;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.IntStream;
 
 import static com.caderneta.util.Utils.BACKGROUND_COLOR;
 import static com.caderneta.util.Utils.GESTAO_CATEGORIA;
+import static com.caderneta.util.Utils.MSG_INICIO_VIDA_FINANCEIRA;
 import static com.caderneta.util.Utils.REAL;
 
 @Slf4j
@@ -69,12 +71,12 @@ public class DashboardServiceImpl implements IDashboardService {
 			return new DashboardResponse(
 					setup,
 					hasData,
-					!hasData? "Comece agora a sua organizar sua vida financeira" : "",
+					!hasData? MSG_INICIO_VIDA_FINANCEIRA : "",
 					statsResponses,
 					gastosCategoria.stream().limit(5).toList(),
 					evolucaoPorMes,
 					faturasMes);
-		}).block();
+		}).block(Duration.ofSeconds(15));
 	}
 
 	private List<FaturaResponse> fetchListFaturasPendente(List<FaturaResponse> faturas) {

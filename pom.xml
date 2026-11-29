@@ -20,9 +20,6 @@
 	<properties>
 		<java.version>21</java.version>
 		<spring-cloud.version>2024.0.1</spring-cloud.version>
-		<org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
-		<springdoc-openapi-ui.version>1.6.7</springdoc-openapi-ui.version>
-		<netty.version>4.1.115.Final</netty.version>
 	</properties>
 
 	<dependencies>
@@ -71,28 +68,9 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.projectlombok</groupId>
-			<artifactId>lombok-mapstruct-binding</artifactId>
-			<version>0.2.0</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.mapstruct</groupId>
-			<artifactId>mapstruct</artifactId>
-			<version>${org.mapstruct.version}</version>
-		</dependency>
-
-		<dependency>
 			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
-			<version>2.5.0</version>
-		</dependency>
-
-		<dependency>
-			<groupId>com.br.azevedo</groupId>
-			<artifactId>commons-utils</artifactId>
-			<version>1.0.27102026011818</version>
-			<!--			<version>1.0-SNAPSHOT</version>-->
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.8.6</version>
 		</dependency>
 
 		<dependency>
@@ -103,10 +81,22 @@
 
 		<dependency>
 			<groupId>com.br.azevedo</groupId>
+			<artifactId>commons-utils</artifactId>
+			<version>1.0.28112026001052</version>
+<!--						<version>1.0-SNAPSHOT</version>-->
+		</dependency>
+
+		<dependency>
+			<groupId>com.br.azevedo</groupId>
 			<artifactId>commons-security</artifactId>
-			<version>1.0.25102026072710</version>
+			<version>1.0.28112026144325</version>
 			<!--			<version>1.0-SNAPSHOT</version>-->
 			<exclusions>
+				<!-- commons-security usa a API parserBuilder() dos módulos JJWT 0.11.x. -->
+				<exclusion>
+					<groupId>io.jsonwebtoken</groupId>
+					<artifactId>jjwt</artifactId>
+				</exclusion>
 				<exclusion>
 					<groupId>com.br.azevedo</groupId>
 					<artifactId>commons-utils</artifactId>
@@ -120,6 +110,18 @@
 					<artifactId>spring-vault-core</artifactId>
 				</exclusion>
 			</exclusions>
+		</dependency>
+
+		<!-- A configuração publicada do commons-utils/commons-security referencia estes tipos ao iniciar. -->
+		<dependency>
+			<groupId>org.reflections</groupId>
+			<artifactId>reflections</artifactId>
+			<version>0.10.2</version>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>ssm</artifactId>
+			<version>2.21.12</version>
 		</dependency>
 
 	</dependencies>
@@ -152,11 +154,6 @@
 						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
-						</path>
-						<path>
-							<groupId>org.mapstruct</groupId>
-							<artifactId>mapstruct-processor</artifactId>
-							<version>${org.mapstruct.version}</version>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
