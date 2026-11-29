@@ -1,6 +1,7 @@
 package com.caderneta.service.impl;
 
 import com.caderneta.model.DashboardFaturaResponse;
+import com.caderneta.model.FaturaCategoriaDetalheDTO;
 import com.caderneta.model.FaturaResponse;
 import com.caderneta.model.FaturasPorAnoResponse;
 import com.caderneta.model.HeaderInfoDTO;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
@@ -96,5 +98,27 @@ class DashboardFaturaServiceImplTest {
 
         FaturasPorAnoResponse item = response.faturas().get(0);
         assertEquals("0,00", item.valorPendente());
+    }
+
+    @Test
+    @DisplayName("Deve enriquecer relatorio mesmo quando categoria vier nula sem lancar NPE")
+    void getReports_categoriaNula_enriqueceComSeguranca() {
+        FaturaCategoriaDetalheDTO dto = FaturaCategoriaDetalheDTO.builder()
+                .categoria(null)
+                .build();
+        HeaderInfoDTO headerInfo = new HeaderInfoDTO("tx-123", "Bearer token");
+
+        when(faturaRecuperadaRepository.getReport("test@email.com", null, 2026, 1, headerInfo))
+                .thenReturn(Flux.just(dto));
+
+        List<FaturaCategoriaDetalheDTO> result = dashboardFaturaService
+                .getReports("test@email.com", null, 2026, "1", headerInfo)
+                .collectList()
+                .block();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertNotNull(result.get(0).getColor());
+        assertNotNull(result.get(0).getIcon());
     }
 }

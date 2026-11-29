@@ -18,6 +18,7 @@
     <!-- 2. Perfil de Produção: JSON Estruturado para Filebeat -> Logstash -> Elasticsearch -->
     <springProfile name="prod">
         <springProperty scope="context" name="SPRING_APP_NAME" source="spring.application.name" defaultValue="caderneta-dashboard-services" />
+        <springProperty scope="context" name="PROD_ROOT_LOG_LEVEL" source="logging.prod.root-level" defaultValue="WARN" />
 
         <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
             <encoder class="net.logstash.logback.encoder.LogstashEncoder">
@@ -31,7 +32,11 @@
             </encoder>
         </appender>
 
-        <root level="INFO">
+        <!-- Logs apenas de subida/encerramento da aplicação -->
+        <logger name="com.caderneta.Application" level="INFO" />
+        <logger name="org.springframework.boot.web.embedded.tomcat.TomcatWebServer" level="INFO" />
+
+        <root level="${PROD_ROOT_LOG_LEVEL}">
             <appender-ref ref="JSON_CONSOLE" />
         </root>
     </springProfile>

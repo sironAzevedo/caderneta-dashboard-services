@@ -1,27 +1,23 @@
 {
-  "nameAPP": "fatura-services",
-  "port": "8081",
+  "nameAPP": "dashboard-bff",
+  "port": "8082",
   "configContainer": {
     "cpus": "1.0",
     "memory": "800m",
-    "memorySwap": "1G"
+    "memorySwap": "800m"
   },
   "environment": [
     {
-      "name": "DATABASE_URL",
-      "value": "url"
+      "name": "API_FATURAS_URL",
+      "value": "http://localhost:8081/v1/fatura"
     },
     {
-      "name": "DATABASE_USER",
-      "value": "user"
+      "name": "API_FATURAS_RECUPERADAS_URL",
+      "value": "http://localhost:8081/v1/fatura-recuperada"
     },
     {
-      "name": "API_CLIENTE_URL",
-      "value": "url"
-    },
-    {
-      "name": "HOST_QUEUE_SQS",
-      "value": "host"
+      "name": "SWAGGER_ENABLED",
+      "value": "true"
     }
   ]
 }

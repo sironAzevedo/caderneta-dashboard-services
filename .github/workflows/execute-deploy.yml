@@ -80,7 +80,10 @@ jobs:
           OVERRIDE_VER="${{ inputs.override_version }}"
           
           # 1. Obter a versão do pom.xml
-          POM_VER=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || python3 -c "import xml.etree.ElementTree as ET; tree = ET.parse('pom.xml'); root = tree.getroot(); ns = {'m': 'http://maven.apache.org/POM/4.0.0'}; print(root.find('m:version', ns).text if root.find('m:version', ns) is not None else '')")
+          POM_VER=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+' || true)
+          if [ -z "$POM_VER" ]; then
+            POM_VER=$(grep -m1 '<version>' pom.xml | sed -E 's/.*<version>([^<]+)<\/version>.*/\1/' | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+' || true)
+          fi
           echo "Versão no pom.xml: $POM_VER"
           
           # 2. Obter do histórico do git
@@ -232,6 +235,7 @@ jobs:
               --memory="$MEMORY" \
               --memory-swap="$MEMORY_SWAP" \
               --env-file "$ENV_FILE" \
+              -e ELASTIC_APM_ENABLED=false \
               ${DOCKER_VOLUMES:-} \
               "$IMAGE_NAME"
 
@@ -261,10 +265,17 @@ jobs:
 
             # 2. Swap rápido e seguro: para antigo e sobe novo instantaneamente
             echo "🔄 Trocando contêiner de produção de forma rápida..."
-            if [ "$(docker ps -q -f name=^/${APP_NAME}$)" ]; then
-                docker stop "$APP_NAME"
-                docker rename "$APP_NAME" "${APP_NAME}_old" || true
+            # Remove contêiner de backup antigo residual para permitir o rename sem conflito
+            docker rm -f "${APP_NAME}_old" 2>/dev/null || true
+
+            if [ "$(docker ps -a -q -f name=^/${APP_NAME}$)" ]; then
+                echo "Parando e renomeando contêiner anterior para backup..."
+                docker stop "$APP_NAME" 2>/dev/null || true
+                docker rename "$APP_NAME" "${APP_NAME}_old" || docker rm -f "$APP_NAME"
             fi
+
+            # Salvaguarda: garante que o nome está completamente livre
+            docker rm -f "$APP_NAME" 2>/dev/null || true
 
             echo "Iniciando contêiner oficial de produção..."
             docker run -d \
@@ -306,7 +317,7 @@ jobs:
             else
               echo "❌ Health check falhou em produção! Iniciando Rollback automático..."
               docker stop "$APP_NAME" 2>/dev/null || true
-              docker rm "$APP_NAME" 2>/dev/null || true
+              docker rm -f "$APP_NAME" 2>/dev/null || true
               if [ "$(docker ps -a -q -f name=^/${APP_NAME}_old$)" ]; then
                 docker rename "${APP_NAME}_old" "$APP_NAME"
                 docker start "$APP_NAME"

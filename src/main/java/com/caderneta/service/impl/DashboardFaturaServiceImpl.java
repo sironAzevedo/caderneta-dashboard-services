@@ -19,9 +19,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import reactor.core.publisher.Flux;
-import reactor.core.scheduler.Schedulers;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -55,7 +55,7 @@ public class DashboardFaturaServiceImpl implements IDashboardFaturaService {
                             getIconCategory(filtradas)
                     );
                 })
-                .block();
+                .block(Duration.ofSeconds(15));
     }
 
     @Override
@@ -65,10 +65,7 @@ public class DashboardFaturaServiceImpl implements IDashboardFaturaService {
                         MesEnum.fromDescricao(mes).getCodigo();
         return faturaRecuperadaRepository
                 .getReport(email, categoria, ano, m, headerInfo)
-                .parallel()
-                .runOn(Schedulers.parallel())
-                .map(this::enrichWithIconAndColor)
-                .sequential();
+                .map(this::enrichWithIconAndColor);
     }
 
     public static List<MesDTO> extrairMeses(List<FaturasPorAnoResponse> faturas) {
@@ -125,7 +122,6 @@ public class DashboardFaturaServiceImpl implements IDashboardFaturaService {
                     List<FaturaResponse> updated = CollectionUtils.isEmpty(f.faturas()) ? List.of() :
                             f.faturas()
                                     .stream()
-                                    .parallel()
                                     .map(fc -> fc.withIcon(CategoryIcon.getIconForCategory(fc.categoria())))
                                     .toList();
 
@@ -180,8 +176,8 @@ public class DashboardFaturaServiceImpl implements IDashboardFaturaService {
     }
 
     private FaturaCategoriaDetalheDTO enrichWithIconAndColor(FaturaCategoriaDetalheDTO dto) {
-
-        int index = Math.abs(dto.getCategoria().hashCode()) % BACKGROUND_COLOR.size();
+        String categoria = Objects.toString(dto.getCategoria(), "");
+        int index = Math.floorMod(categoria.hashCode(), BACKGROUND_COLOR.size());
         String color = BACKGROUND_COLOR.get(index);
 
         return FaturaCategoriaDetalheDTO.builder()
