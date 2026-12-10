@@ -107,9 +107,9 @@ public class DashboardFaturaServiceImpl implements IDashboardFaturaService {
 
 
         return List.of(
-                new StatsResponse("Total de Faturas", String.valueOf(qtdFatura), "+12%", "DollarSign", "up"),
-                new StatsResponse("Valor Total", REAL.concat(MoedaUtils.bigDecimalToString(totalAno)), "+8%", "TrendingUp", "up"),
-                new StatsResponse("Previsão",  REAL.concat(MoedaUtils.bigDecimalToString(totalPrevisao)), "-5%", "BarChart3", "down")
+                new StatsResponse("Total de Faturas", String.valueOf(qtdFatura), "", "DollarSign", "neutral"),
+                new StatsResponse("Valor Total", REAL.concat(MoedaUtils.bigDecimalToString(totalAno)), "", "TrendingUp", "neutral"),
+                new StatsResponse("Previsão",  REAL.concat(MoedaUtils.bigDecimalToString(totalPrevisao)), "", "BarChart3", "neutral")
         );
     }
 

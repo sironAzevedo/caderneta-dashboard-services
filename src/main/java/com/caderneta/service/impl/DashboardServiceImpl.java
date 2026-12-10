@@ -141,12 +141,11 @@ public class DashboardServiceImpl implements IDashboardService {
 		// 4. Impacto no salario
 		BigDecimal impactoSalario = BigDecimal.ZERO;
 
-		// Os valores de 'change', 'icon' e 'trend' são exemplos conforme solicitado
 		return List.of(
-				new StatsResponse("Receita total", REAL.concat(MoedaUtils.bigDecimalToString(receitasTotais)), "+12%", "DollarSign", "up"),
-				new StatsResponse("Despesas Totais", REAL.concat(MoedaUtils.bigDecimalToString(totalAno)), "+8%", "TrendingUp", "up"),
-				new StatsResponse("Previsão", REAL.concat(MoedaUtils.bigDecimalToString(previsao)), "-5%", "BarChart3", "down"),
-				new StatsResponse("Impacto nas receita total", REAL.concat(MoedaUtils.bigDecimalToString(impactoSalario)), "+12%", "Calendar", "neutral")
+				new StatsResponse("Receita total", REAL.concat(MoedaUtils.bigDecimalToString(receitasTotais)), "", "DollarSign", "neutral"),
+				new StatsResponse("Despesas Totais", REAL.concat(MoedaUtils.bigDecimalToString(totalAno)), "", "TrendingUp", "neutral"),
+				new StatsResponse("Previsão", REAL.concat(MoedaUtils.bigDecimalToString(previsao)), "", "BarChart3", "neutral"),
+				new StatsResponse("Impacto na receita total", REAL.concat(MoedaUtils.bigDecimalToString(impactoSalario)), "", "Calendar", "neutral")
 		);
 	}
 }
