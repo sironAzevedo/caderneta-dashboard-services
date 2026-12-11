@@ -109,7 +109,7 @@ public class DashboardServiceImpl implements IDashboardService {
 						new EvolucaoMensalResponse(
 								e.mes(),
 								MoedaUtils.stringToBigDecimal(e.valorTotal()),
-								BigDecimal.valueOf(16000)) //valor mocado
+								BigDecimal.ZERO)
 						)
 				.toList();
 	}
