@@ -24,6 +24,10 @@
       "value": "http://fatura-services:8080/v1/fatura-recuperada"
     },
     {
+      "name": "API_RECEITAS_URL",
+      "value": "http://receita-service:8080/v1/receita"
+    },
+    {
       "name": "API_FATURAS_RETRY",
       "value": "3"
     },

@@ -1,11 +1,25 @@
 server:
   port: ${PORT:8003}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
   tomcat:
     threads:
       max: 30
       min-spare: 5
     max-connections: 100
     accept-count: 50
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
 
 spring:
   application:
@@ -33,6 +47,19 @@ integration:
       retry:
         max-attempts: ${API_FATURAS_RETRY:3}
         backoff-ms: ${API_FATURAS_RETRY_DURATION:500}
+        jitter: 0.5
+      circuit-breaker:
+        failure-rate-threshold: 60
+        slow-call-rate-threshold: 60
+        slow-call-duration-threshold: 2000
+        permitted-calls-in-half-open-state: 5
+    receita:
+      base-url: ${API_RECEITAS_URL:http://localhost:8085/v1/receita}
+      requestTimeout: 5000    # ms
+      connectionTimeout: 5000    # ms
+      retry:
+        max-attempts: ${API_RECEITAS_RETRY:3}
+        backoff-ms: ${API_RECEITAS_RETRY_DURATION:500}
         jitter: 0.5
       circuit-breaker:
         failure-rate-threshold: 60
