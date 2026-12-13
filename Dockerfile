@@ -15,9 +15,5 @@ ENV LANG=C.UTF-8
 ARG JAR_FILE=target/*.jar
 COPY ${JAR_FILE} app.jar
 
-# Elastic APM Agent
-ADD https://repo.maven.apache.org/maven2/co/elastic/apm/elastic-apm-agent/1.50.0/elastic-apm-agent-1.50.0.jar /app/elastic-apm-agent.jar
-RUN chmod 644 /app/elastic-apm-agent.jar
-
 # Força o timezone no Java (ESSENCIAL)
 ENTRYPOINT ["java", "-Duser.timezone=America/Sao_Paulo", "-jar", "/app/app.jar"]
