@@ -7,7 +7,8 @@
 
 ## 📌 Regras de Engajamento para Agentes de IA
 
-1. **Consulte as Skills antes de codificar:** Antes de realizar alterações estruturais, correções de bugs ou novas implementações, carregue e siga as instruções contidas no diretório `.agents/skills/<nome-da-skill>/SKILL.md`.
+1. **Leia e Atualize a Memória do Projeto (`read-memory`):** **OBRIGATÓRIO** — Antes de executar qualquer alteração, leia integralmente [`memory.md`](./memory.md) usando `.agents/skills/read-memory/SKILL.md`; ao concluir mudanças relevantes, atualize `memory.md`.
+2. **Consulte as Skills antes de codificar:** Antes de realizar alterações estruturais, correções de bugs ou novas implementações, carregue e siga as instruções contidas no diretório `.agents/skills/<nome-da-skill>/SKILL.md`.
 2. **Desenvolvimento Orientado a Testes (TDD):** Para qualquer correção de bug, utilize a skill `diagnosing-bugs` criando primeiro um teste reprodutor que falhe antes de tocar na lógica de produção.
 3. **Design e Qualidade:** Mantenha os módulos desacoplados seguindo a skill `codebase-design`.
 4. **Continuidade de Sessão:** Ao concluir ou pausar uma sessão de trabalho complexa, gere o resumo estruturado utilizando a skill `handoff`.

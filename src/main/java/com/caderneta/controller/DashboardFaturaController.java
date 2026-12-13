@@ -5,9 +5,12 @@ import com.caderneta.model.DashboardFaturaResponse;
 import com.caderneta.model.FaturaCategoriaDetalheDTO;
 import com.caderneta.model.HeaderInfoDTO;
 import com.caderneta.service.IDashboardFaturaService;
+import com.caderneta.service.impl.ReportExportService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,6 +26,7 @@ import reactor.core.publisher.Flux;
 public class DashboardFaturaController {
 
     private final IDashboardFaturaService service;
+    private final ReportExportService reportExportService;
 
     @MethodLoggable
     @GetMapping("/{email}/summary")
@@ -61,5 +65,43 @@ public class DashboardFaturaController {
         HeaderInfoDTO headerInfo = new HeaderInfoDTO(transactionId, token);
         Flux<FaturaCategoriaDetalheDTO> response = service.getReports(email, categoria , ano, mes, headerInfo);
         return ResponseEntity.ok(response);
+    }
+
+    @MethodLoggable
+    @GetMapping("/{email}/reports/{ano}/export")
+    @Operation(
+            summary = "Exportar Relatório (CSV ou PDF)",
+            description = "Exporta os dados filtrados do relatório em CSV ou PDF",
+            tags = {"report"}
+    )
+    public ResponseEntity<byte[]> exportReports(
+            @PathVariable("email") String email,
+            @PathVariable("ano") Integer ano,
+            @RequestParam(value = "format", defaultValue = "csv") String format,
+            @RequestParam(value = "mes", required = false) String mes,
+            @RequestParam(value = "categoria", required = false) String categoria,
+            @RequestHeader(name = "transactionid") String transactionId,
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token
+    ) {
+        HeaderInfoDTO headerInfo = new HeaderInfoDTO(transactionId, token);
+        var categories = service.getReports(email, categoria, ano, mes, headerInfo).collectList().block();
+
+        boolean isPdf = "pdf".equalsIgnoreCase(format);
+        byte[] content = isPdf
+                ? reportExportService.exportPdf(categories, ano, mes)
+                : reportExportService.exportCsv(categories);
+
+        String extension = isPdf ? "pdf" : "csv";
+        MediaType mediaType = isPdf
+                ? MediaType.APPLICATION_PDF
+                : MediaType.parseMediaType("text/csv; charset=UTF-8");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(mediaType);
+        headers.setContentDisposition(
+                ContentDisposition.attachment().filename("relatorio-" + ano + "." + extension).build()
+        );
+
+        return ResponseEntity.ok().headers(headers).body(content);
     }
 }
