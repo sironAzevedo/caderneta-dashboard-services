@@ -24,6 +24,10 @@
       "value": "http://fatura-services:8080/v1/fatura-recuperada"
     },
     {
+      "name": "API_RECEITAS_URL",
+      "value": "http://receita-service:8080/v1/receita"
+    },
+    {
       "name": "API_FATURAS_RETRY",
       "value": "3"
     },
@@ -57,47 +61,11 @@
     },
     {
       "name": "JAVA_TOOL_OPTIONS",
-      "value": "-javaagent:/app/elastic-apm-agent.jar -Xms128m -Xmx288m -Xss512k -XX:MaxMetaspaceSize=176m -XX:ReservedCodeCacheSize=64m -XX:MaxDirectMemorySize=64m -XX:+UseSerialGC -Dio.netty.maxDirectMemory=67108864 -Dio.netty.allocator.numDirectArenas=1 -Dio.netty.allocator.numHeapArenas=1 -Dio.netty.allocator.maxOrder=8"
-    },
-    {
-      "name": "ELASTIC_APM_SERVICE_NAME",
-      "value": "dashboard-bff"
-    },
-    {
-      "name": "ELASTIC_APM_SERVER_URL",
-      "value": "http://apm-server:8200"
-    },
-    {
-      "name": "ELASTIC_APM_ENVIRONMENT",
-      "value": "prod"
-    },
-    {
-      "name": "ELASTIC_APM_APPLICATION_PACKAGES",
-      "value": "com.caderneta"
+      "value": "-Xms128m -Xmx288m -Xss512k -XX:MaxMetaspaceSize=176m -XX:ReservedCodeCacheSize=64m -XX:MaxDirectMemorySize=64m -XX:+UseSerialGC -Dio.netty.maxDirectMemory=67108864 -Dio.netty.allocator.numDirectArenas=1 -Dio.netty.allocator.numHeapArenas=1 -Dio.netty.allocator.maxOrder=8"
     },
     {
       "name": "SWAGGER_ENABLED",
       "value": "false"
-    },
-    {
-      "name": "ELASTIC_APM_TRANSACTION_SAMPLE_RATE",
-      "value": "0.2"
-    },
-    {
-      "name": "ELASTIC_APM_SPAN_STACK_TRACE_MIN_DURATION",
-      "value": "50ms"
-    },
-    {
-      "name": "ELASTIC_APM_CAPTURE_BODY",
-      "value": "off"
-    },
-    {
-      "name": "ELASTIC_APM_CAPTURE_HEADERS",
-      "value": "false"
-    },
-    {
-      "name": "ELASTIC_APM_METRICS_INTERVAL",
-      "value": "60s"
     }
   ]
 }
