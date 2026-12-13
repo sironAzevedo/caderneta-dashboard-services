@@ -32,7 +32,7 @@ flowchart LR
     BFF -->|WebClient + Fallback| REC["receita-service\n(:8085 /v1/receita)"]
     BFF -->|Cache & Sessão| REDIS[("Redis\n(:6379)")]
     BFF -->|JWT Signing Key| SSM["AWS SSM\n(commons-security)"]
-    BFF -.->|Elastic APM Agent| APM["APM Server\n(:8200)"]
+    BFF -.->|Logs JSON Estruturados| LOKI["Promtail -> Loki -> Grafana"]
 ```
 
 ### Estrutura Interna (SOLID)

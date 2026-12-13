@@ -235,7 +235,6 @@ jobs:
               --memory="$MEMORY" \
               --memory-swap="$MEMORY_SWAP" \
               --env-file "$ENV_FILE" \
-              -e ELASTIC_APM_ENABLED=false \
               ${DOCKER_VOLUMES:-} \
               "$IMAGE_NAME"
 
