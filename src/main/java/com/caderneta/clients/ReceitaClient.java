@@ -3,6 +3,7 @@ package com.caderneta.clients;
 import com.caderneta.config.ExternalApiConfig;
 import com.caderneta.model.HeaderInfoDTO;
 import com.caderneta.model.ReceitaResumoAnualResponse;
+import com.caderneta.model.ReceitaResumoResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.client.circuitbreaker.ReactiveCircuitBreaker;
@@ -34,14 +35,14 @@ public class ReceitaClient {
         this.circuitBreaker = circuitBreakerFactory != null ? circuitBreakerFactory.create(KEY) : null;
     }
 
-    public Mono<ReceitaResumoAnualResponse> getResumoAnual(String email, int ano, HeaderInfoDTO headerInfo) {
+    public Mono<ReceitaResumoResult> getResumoAnual(String email, int ano, HeaderInfoDTO headerInfo) {
         if (webClient == null) {
-            log.warn("WebClient 'receita' não configurado. Retornando resumo vazio.");
-            return Mono.just(ReceitaResumoAnualResponse.empty(ano));
+            log.warn("WebClient 'receita' não configurado. Sinalizando receita como INDISPONIVEL.");
+            return Mono.just(ReceitaResumoResult.indisponivel());
         }
 
         log.info("Buscando resumo anual de receitas. email={}, ano={}", email, ano);
-        Mono<ReceitaResumoAnualResponse> call = webClient.get()
+        Mono<ReceitaResumoResult> call = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/{email}/resumo-anual")
                         .queryParam("ano", ano)
@@ -52,7 +53,8 @@ public class ReceitaClient {
                 })
                 .retrieve()
                 .bodyToMono(ReceitaResumoAnualResponse.class)
-                .defaultIfEmpty(ReceitaResumoAnualResponse.empty(ano));
+                .defaultIfEmpty(ReceitaResumoAnualResponse.empty(ano))
+                .map(resumo -> ReceitaResumoResult.disponivel(resumo, ano));
 
         if (retry != null) {
             call = call.retryWhen(ClientResilienceSupport.retrySpec(retry));
@@ -60,7 +62,7 @@ public class ReceitaClient {
 
         return runWithCircuitBreaker(call, e -> {
             log.warn("Fallback receita-service ativado (resumo-anual). email={}, ano={}, erro={}", email, ano, e.getMessage());
-            return Mono.just(ReceitaResumoAnualResponse.empty(ano));
+            return Mono.just(ReceitaResumoResult.indisponivel());
         });
     }
 
