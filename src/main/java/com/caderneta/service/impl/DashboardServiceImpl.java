@@ -11,11 +11,13 @@ import com.caderneta.model.GastosCategoriaResponse;
 import com.caderneta.model.HeaderInfoDTO;
 import com.caderneta.model.ProximasFaturasResponse;
 import com.caderneta.model.ReceitaResumoAnualResponse;
+import com.caderneta.model.ReceitaResumoResult;
 import com.caderneta.model.ResumoPorCategoriaDTO;
 import com.caderneta.model.SetupBeginResponse;
 import com.caderneta.model.StatsResponse;
 import com.caderneta.model.enums.CategoryIcon;
 import com.caderneta.model.enums.MesEnum;
+import com.caderneta.model.enums.ReceitaStatus;
 import com.caderneta.repository.IFaturaRecuperadaRepository;
 import com.caderneta.repository.IFaturaRepository;
 import com.caderneta.repository.IReceitaRepository;
@@ -48,6 +50,8 @@ public class DashboardServiceImpl implements IDashboardService {
 	private static final BigDecimal CEM = BigDecimal.valueOf(100);
 	private static final BigDecimal IMPACTO_ALERTA = BigDecimal.valueOf(80);
 	private static final BigDecimal IMPACTO_SAUDAVEL = BigDecimal.valueOf(70);
+	private static final String RECEITA_INDISPONIVEL_LABEL = "Receita indisponível";
+	private static final String NAO_CALCULAVEL_LABEL = "Não calculável";
 
 	private final IFaturaRepository faturaRepository;
 	private final IFaturaRecuperadaRepository faturaRecuperadaRepository;
@@ -67,7 +71,7 @@ public class DashboardServiceImpl implements IDashboardService {
 		Mono<ProximasFaturasResponse> faturasAtuaisPendentes = faturaRecuperadaRepository.getFaturasPorMes(email, mes, ano, headerInfo, null);
 		Mono<List<CategoriaResponse>> categoriasFaturas = faturaRepository.getCategoria(email, headerInfo);
 		Mono<List<FaturaListUserResponse>> faturaByuser = faturaRepository.getFatura(email, headerInfo);
-		Mono<ReceitaResumoAnualResponse> resumoReceitas = receitaRepository.getResumoAnual(email, ano, headerInfo);
+		Mono<ReceitaResumoResult> resumoReceitas = receitaRepository.getResumoAnual(email, ano, headerInfo);
 
 		return Mono.zip(resumoPorCategoria, evolucaoMensal, faturasAtuaisPendentes, categoriasFaturas, faturaByuser, resumoReceitas)
 				.map(tuple -> {
@@ -76,16 +80,32 @@ public class DashboardServiceImpl implements IDashboardService {
 					List<FaturaResponse> faturas = tuple.getT3().faturas();
 					List<CategoriaResponse> categoriaResponses = tuple.getT4();
 					List<FaturaListUserResponse> listUserFatura = tuple.getT5();
-					ReceitaResumoAnualResponse receitaAnual = ObjectUtils.defaultIfNull(
-							tuple.getT6(), ReceitaResumoAnualResponse.empty(ano));
+					ReceitaResumoResult receitaResult = ObjectUtils.defaultIfNull(
+							tuple.getT6(), ReceitaResumoResult.indisponivel());
+					ReceitaStatus receitaStatus = receitaResult.isDisponivel()
+							? ReceitaStatus.DISPONIVEL
+							: ReceitaStatus.INDISPONIVEL;
+					ReceitaResumoAnualResponse receitaAnual = receitaResult.isDisponivel()
+							? receitaResult.resumo()
+							: null;
 
-					List<EvolucaoMensalResponse> evolucaoPorMes = fetchAndMapEvolucao(evolucao, receitaAnual);
+					List<EvolucaoMensalResponse> evolucaoPorMes = fetchAndMapEvolucao(evolucao, receitaStatus, receitaAnual);
 					SetupBeginResponse setup = fetchSetup(categoriaResponses, listUserFatura);
 
-					BigDecimal totalReceitas = ObjectUtils.defaultIfNull(receitaAnual.totalGeral(), BigDecimal.ZERO);
-					boolean hasData = !CollectionUtils.isEmpty(faturas) || totalReceitas.compareTo(BigDecimal.ZERO) > 0;
+					BigDecimal totalReceitas = receitaAnual != null
+							? ObjectUtils.defaultIfNull(receitaAnual.totalGeral(), BigDecimal.ZERO)
+							: BigDecimal.ZERO;
+					BigDecimal totalDespesas = evolucao.stream()
+							.map(vt -> MoedaUtils.stringToBigDecimal(vt.valorTotal()))
+							.reduce(BigDecimal.ZERO, BigDecimal::add);
 
-					List<StatsResponse> statsResponses = buildStats(evolucao, receitaAnual);
+					boolean hasExpenses = !CollectionUtils.isEmpty(faturas) || totalDespesas.compareTo(BigDecimal.ZERO) > 0;
+					// Não confundir indisponibilidade de receitas com tela de primeiro uso
+					boolean hasData = hasExpenses
+							|| receitaStatus == ReceitaStatus.INDISPONIVEL
+							|| totalReceitas.compareTo(BigDecimal.ZERO) > 0;
+
+					List<StatsResponse> statsResponses = buildStats(evolucao, receitaStatus, receitaAnual);
 					List<FaturaResponse> faturasMes = fetchListFaturasPendente(faturas);
 
 					return new DashboardResponse(
@@ -95,7 +115,8 @@ public class DashboardServiceImpl implements IDashboardService {
 							statsResponses,
 							gastosCategoria.stream().limit(5).toList(),
 							evolucaoPorMes,
-							faturasMes);
+							faturasMes,
+							receitaStatus);
 				}).block(Duration.ofSeconds(15));
 	}
 
@@ -126,9 +147,11 @@ public class DashboardServiceImpl implements IDashboardService {
 
 	private List<EvolucaoMensalResponse> fetchAndMapEvolucao(
 			List<ExternalEvolucaoMensalResponse> evolucao,
+			ReceitaStatus receitaStatus,
 			ReceitaResumoAnualResponse receitaAnual
 	) {
-		Map<Integer, BigDecimal> receitaPorMes = receitaAnual.meses() == null
+		boolean receitaDisponivel = receitaStatus == ReceitaStatus.DISPONIVEL && receitaAnual != null;
+		Map<Integer, BigDecimal> receitaPorMes = (!receitaDisponivel || receitaAnual.meses() == null)
 				? Map.of()
 				: receitaAnual.meses().stream()
 				.collect(Collectors.toMap(
@@ -138,7 +161,9 @@ public class DashboardServiceImpl implements IDashboardService {
 				));
 
 		return evolucao.stream().map(e -> {
-			BigDecimal receitaMes = resolveReceitaDoMes(e.mes(), receitaPorMes);
+			BigDecimal receitaMes = receitaDisponivel
+					? resolveReceitaDoMes(e.mes(), receitaPorMes)
+					: null;
 			return new EvolucaoMensalResponse(
 					e.mes(),
 					MoedaUtils.stringToBigDecimal(e.valorTotal()),
@@ -169,14 +194,33 @@ public class DashboardServiceImpl implements IDashboardService {
 
 	private List<StatsResponse> buildStats(
 			List<ExternalEvolucaoMensalResponse> evolucao,
+			ReceitaStatus receitaStatus,
 			ReceitaResumoAnualResponse receitaAnual
 	) {
+		boolean receitaDisponivel = receitaStatus == ReceitaStatus.DISPONIVEL && receitaAnual != null;
+
 		// 1. Receita total (integrado ao receita-service)
-		BigDecimal receitasTotais = ObjectUtils.defaultIfNull(receitaAnual.totalGeral(), BigDecimal.ZERO);
-		BigDecimal receitasRecebidas = ObjectUtils.defaultIfNull(receitaAnual.totalRecebido(), BigDecimal.ZERO);
-		String receitaSubtitulo = receitasTotais.compareTo(BigDecimal.ZERO) > 0
-				? "Recebido: " + REAL.concat(MoedaUtils.bigDecimalToString(receitasRecebidas))
-				: "";
+		BigDecimal receitasTotais = receitaDisponivel
+				? ObjectUtils.defaultIfNull(receitaAnual.totalGeral(), BigDecimal.ZERO)
+				: null;
+		BigDecimal receitasRecebidas = receitaDisponivel
+				? ObjectUtils.defaultIfNull(receitaAnual.totalRecebido(), BigDecimal.ZERO)
+				: null;
+
+		String receitaDisplay;
+		String receitaSubtitulo;
+		String receitaTrend;
+		if (!receitaDisponivel) {
+			receitaDisplay = RECEITA_INDISPONIVEL_LABEL;
+			receitaSubtitulo = "Serviço temporariamente indisponível";
+			receitaTrend = "neutral";
+		} else {
+			receitaDisplay = REAL.concat(MoedaUtils.bigDecimalToString(receitasTotais));
+			receitaSubtitulo = receitasTotais.compareTo(BigDecimal.ZERO) > 0
+					? "Recebido: " + REAL.concat(MoedaUtils.bigDecimalToString(receitasRecebidas))
+					: "";
+			receitaTrend = receitasTotais.compareTo(BigDecimal.ZERO) > 0 ? "up" : "neutral";
+		}
 
 		// 2. Despesas Totais
 		BigDecimal totalAno = evolucao.stream()
@@ -189,13 +233,15 @@ public class DashboardServiceImpl implements IDashboardService {
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 
 		// 4. Impacto na receita total (% comprometido)
-		BigDecimal impactoPercentual = BigDecimal.ZERO;
 		String impactoTrend = "neutral";
-		String impactoDisplay = "0,00%";
+		String impactoDisplay = NAO_CALCULAVEL_LABEL;
 		String impactoChange = "";
 
-		if (receitasTotais.compareTo(BigDecimal.ZERO) > 0) {
-			impactoPercentual = totalAno.multiply(CEM).divide(receitasTotais, 2, RoundingMode.HALF_UP);
+		if (!receitaDisponivel) {
+			impactoDisplay = NAO_CALCULAVEL_LABEL;
+			impactoChange = "Receita indisponível";
+		} else if (receitasTotais.compareTo(BigDecimal.ZERO) > 0) {
+			BigDecimal impactoPercentual = totalAno.multiply(CEM).divide(receitasTotais, 2, RoundingMode.HALF_UP);
 			impactoDisplay = MoedaUtils.bigDecimalToString(impactoPercentual) + "%";
 			BigDecimal saldoLiquido = receitasTotais.subtract(totalAno);
 			impactoChange = "Saldo: " + REAL.concat(MoedaUtils.bigDecimalToString(saldoLiquido));
@@ -208,7 +254,7 @@ public class DashboardServiceImpl implements IDashboardService {
 		}
 
 		return List.of(
-				new StatsResponse("Receita total", REAL.concat(MoedaUtils.bigDecimalToString(receitasTotais)), receitaSubtitulo, "DollarSign", receitasTotais.compareTo(BigDecimal.ZERO) > 0 ? "up" : "neutral"),
+				new StatsResponse("Receita total", receitaDisplay, receitaSubtitulo, "DollarSign", receitaTrend),
 				new StatsResponse("Despesas Totais", REAL.concat(MoedaUtils.bigDecimalToString(totalAno)), "", "TrendingUp", "neutral"),
 				new StatsResponse("Previsão", REAL.concat(MoedaUtils.bigDecimalToString(previsao)), "", "BarChart3", "neutral"),
 				new StatsResponse("Impacto na receita total", impactoDisplay, impactoChange, "Calendar", impactoTrend)

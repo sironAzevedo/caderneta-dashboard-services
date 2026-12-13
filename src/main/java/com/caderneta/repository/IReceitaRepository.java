@@ -1,9 +1,9 @@
 package com.caderneta.repository;
 
 import com.caderneta.model.HeaderInfoDTO;
-import com.caderneta.model.ReceitaResumoAnualResponse;
+import com.caderneta.model.ReceitaResumoResult;
 import reactor.core.publisher.Mono;
 
 public interface IReceitaRepository {
-    Mono<ReceitaResumoAnualResponse> getResumoAnual(String email, int ano, HeaderInfoDTO headerInfo);
+    Mono<ReceitaResumoResult> getResumoAnual(String email, int ano, HeaderInfoDTO headerInfo);
 }
