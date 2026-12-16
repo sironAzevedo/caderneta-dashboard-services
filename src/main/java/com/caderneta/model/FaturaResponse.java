@@ -11,8 +11,24 @@ public record FaturaResponse(
         String linkDoc,
         String linkDocUpload,
         String categoria,
-        String icon
+        String icon,
+        String resumoGastos,
+        String codigoBarras
 ) {
+    public FaturaResponse(
+            String codigo,
+            String nome,
+            String valor,
+            LocalDate dataVencimento,
+            String pagamentoRealizado,
+            String linkDoc,
+            String linkDocUpload,
+            String categoria,
+            String icon
+    ) {
+        this(codigo, nome, valor, dataVencimento, pagamentoRealizado, linkDoc, linkDocUpload, categoria, icon, null, null);
+    }
+
     public FaturaResponse withIcon(String icon) {
         return new FaturaResponse(
                 this.codigo,
@@ -23,7 +39,9 @@ public record FaturaResponse(
                 this.linkDoc,
                 this.linkDocUpload,
                 this.categoria,
-                icon
+                icon,
+                this.resumoGastos,
+                this.codigoBarras
         );
     }
 }
