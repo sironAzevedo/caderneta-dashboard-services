@@ -141,7 +141,7 @@ public class DashboardFaturaServiceImpl implements IDashboardFaturaService {
 
         BigDecimal somaNaoPagas = faturas.stream()
                 .filter(fc -> fc != null && !"S".equalsIgnoreCase(fc.pagamentoRealizado()))
-                .map(fc -> parseValor(fc.valor()))
+                .map(fc -> parseValor(StringUtils.isNotBlank(fc.valorAtualizado()) ? fc.valorAtualizado() : fc.valor()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (somaNaoPagas.compareTo(valorTotal) == 0) {
